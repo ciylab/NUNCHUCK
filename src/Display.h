@@ -60,7 +60,7 @@ class Display {
          */
         static bool mode;
         /**
-         * @brief font and welcome
+         * @brief u8x8, font and welcome
          */
         void begin();
         /**
@@ -83,11 +83,13 @@ class Display {
          */
         void static moveCursor();
         /**
-         * @brief To prepare buffer for next page.
+         * @brief To prepare buffer for next page or new value.
          */
         void static newPage();
         /**
-         * @brief Use getString to show the parameter value.
+         * @brief Use to show the parameter value.
+         *
+         * Build a new page but change only the string of value.
          */
         void static show_value();
 };

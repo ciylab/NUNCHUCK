@@ -8,9 +8,7 @@
 #include "MyNunchuck.h"
 #include "my_u8x8_font_7x14_1x2_r.h"
 
-//U8X8_SSD1306_128X32_UNIVISION_HW_I2C u8x8(U8X8_PIN_NONE);
-U8X8_SSD1306_128X32_UNIVISION_SW_I2C u8x8(PB10, PB11, 
-        /* reset=*/ U8X8_PIN_NONE);
+TwoWire Wire2(PB11, PB10);
 
 extern MyNunchuck nunchuck;
 
@@ -24,8 +22,32 @@ const char *Display::NOTES[12] = {
     "F#", " G", "G#", " A", "A#", " B"
 };
 
+/**
+ * @brief Used to setup with Wire2.
+ */
+uint8_t u8x8_byte_wire2(u8x8_t *u8x8, 
+        uint8_t msg, uint8_t arg_int, void *arg_ptr) {
+    switch (msg) {
+        case U8X8_MSG_BYTE_SEND:
+            Wire2.write((uint8_t *)arg_ptr, (int)arg_int);
+            break;
+        case U8X8_MSG_BYTE_INIT:
+            Wire2.begin();
+            Wire2.setClock(100000);
+            break;
+        case U8X8_MSG_BYTE_START_TRANSFER:
+            Wire2.beginTransmission(u8x8_GetI2CAddress(u8x8) >> 1);
+            break;
+        case U8X8_MSG_BYTE_END_TRANSFER:
+            Wire2.endTransmission();
+            break;
+        default:
+            return 0;
+    }
+    return 1;
+}
 
-int count = 0;
+U8X8 u8x8;
 
 Display::Display() {
     for (int i = 0; i < HEIGHT; i++) {
@@ -40,6 +62,11 @@ void Display::begin() {
     delay(500);
     digitalWrite(OLED_VCC, HIGH);
     delay(50); 
+    u8x8_Setup(u8x8.getU8x8(), 
+            u8x8_d_ssd1306_128x32_univision, 
+            u8x8_cad_ssd13xx_fast_i2c, 
+            u8x8_byte_wire2, 
+            u8x8_gpio_and_delay_arduino);
     u8x8.begin(); 
     u8x8.setFont(my_u8x8_font_7x14_1x2_r);
     welcome();
@@ -95,15 +122,6 @@ void Display::newPage() {
                     bottom.name, bottom.value);
             break;
     }
-#ifdef DEBUG
-    Serial.println("******************** DISP");
-    for(int i = 0; i < HEIGHT; i++) {
-        Serial.print(buffer[i]);
-        if((i + 1) % 16 == 0) {
-            Serial.println();
-        }
-    }
-#endif
     charIndex = 0;
     endPosition = HEIGHT - 1;
     moveCursor();

@@ -23,8 +23,8 @@ void setup() {
     Serial.begin(9600);
     pin_init();   // init all pins
     delay(500);
-    oled.begin(); // font and welcome page
     nunchuck.init();
+    oled.begin(); // font and welcome page
     /*
      * encoder
      */
