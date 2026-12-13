@@ -3,7 +3,8 @@
 #define OLED_VCC PB1
 
 U8X8_SSD1306_128X32_UNIVISION_HW_I2C u8x8(U8X8_PIN_NONE);
-
+//U8X8_SSD1306_128X32_UNIVISION_SW_I2C u8x8(PB10, PB11, 
+//        /* reset=*/ U8X8_PIN_NONE);
 void setup(void) {
     //delay(500);
     //u8x8.begin();
@@ -19,8 +20,8 @@ void setup(void) {
                // de l'OLED de démarrer
 
     // 3. Démarrer l'I2C et l'affichage ensuite seulement
-    Wire.setSDA(PB11);
-    Wire.setSCL(PB10);
+    //Wire.setSDA(PB11);
+    //Wire.setSCL(PB10);
     //Wire.begin();
     //Wire.setClock(100000);
     u8x8.begin();

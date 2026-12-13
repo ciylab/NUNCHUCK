@@ -16,26 +16,33 @@
  * @brief The char number of filled triangle in my font.
  */
 #define CURSOR 127
-#define height 32
+
+/**
+ * @brief Number of vertical pixels.
+ */
+#define HEIGHT 32
+
+/**
+ * @brief Two mode PAGE/VALUE.
+ */
+#define PAGE 0
+#define VALUE 1
 
 class Display {
     public:
+        static const char *NOTES[12];
         /**
-         * From 0 (top left) to 7 (bottom right).
+         * the selected parameter.
          */
-        static byte cursor_num;
-        /**
-         * From 0 to height - 1 for '>'.
-         */
-        static byte cursor_pos;
+        static byte param_num;
         /**
          * char are wrote one by one.
          */
-        static char buffer[height];
+        static char buffer[HEIGHT + 1];
         /**
          * what we can see.
          */
-        char screen[height];
+        char screen[HEIGHT];
         /**
          * current position on screen
          */
@@ -49,9 +56,9 @@ class Display {
          */
         Display();
         /**
-         * @brief Test 
+         * mode page or value.
          */
-        bool isOk();        
+        static bool mode;
         /**
          * @brief font and welcome
          */
@@ -59,7 +66,7 @@ class Display {
         /**
          * write one char
          *
-         * @param position from 0 to height - 1
+         * @param position from 0 to HEIGHT - 1
          * @param c the char
          */
         void static putChar(byte position, char c);
@@ -72,29 +79,17 @@ class Display {
          */
         void display();
         /**
-         * @brief from here to dest for '>'
-         *
-         * @param dest the new cursor_num
+         * @brief change line top/down
          */
-        void static moveCursor(byte dest);
+        void static moveCursor();
         /**
          * @brief To prepare buffer for next page.
          */
         void static newPage();
         /**
          * @brief Use getString to show the parameter value.
-         *
-         * @param val value to show on screen
          */
-        void static show_value(int val);
-        /**
-         * @brief Use parameter name
-         */
-        void static show_name();
-        /**
-         * @brief Print a 7 chars word at **cursor_pos**
-         */
-        static void print_here(const char *word);
+        void static show_value();
 };
 
 #endif

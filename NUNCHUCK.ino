@@ -1,8 +1,10 @@
 #include <MIDI.h>
 #include <Versatile_RotaryEncoder.h>
+#include "src/MyNunchuck.h"
 #include "src/encoder.h"
 #include "src/Display.h"
 #include "src/pin.h"
+#include "src/dac.h"
 
 /**
  * Turn to change cursor position/value.
@@ -15,12 +17,14 @@ Display oled;
 
 MIDI_CREATE_INSTANCE(HardwareSerial, Serial2, MIDI);
 
+MyNunchuck nunchuck;
+
 void setup() {
-#ifdef DEBUG
     Serial.begin(9600);
-#endif
     pin_init();   // init all pins
+    delay(500);
     oled.begin(); // font and welcome page
+    nunchuck.init();
     /*
      * encoder
      */
@@ -32,12 +36,14 @@ void setup() {
      * Midi part.
      */
     MIDI.begin();
+    pinMode(LED, OUTPUT);
     /*
      * load data from eeprom
      */
     delay(2000);    // to have time to read the welcome page
     digitalWrite(LED, LOW);
-    //oled.newPage(); //
+    init_dac();
+    oled.newPage(); //
 }
 
 /**
@@ -45,8 +51,10 @@ void setup() {
  *
  * 1. read encoder
  * 2. write display
+ * 3. read nunchuck
  */
 void loop () {
     vre->ReadEncoder();
-    //oled.display();
+    oled.display();
+    nunchuck.handle();
 }

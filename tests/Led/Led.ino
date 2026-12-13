@@ -2,6 +2,8 @@
 
 void setup() {
     pinMode(LED, OUTPUT);
+    pinMode(PA2, OUTPUT);
+    digitalWrite(PA2, HIGH);
 }
 
 void loop() {
