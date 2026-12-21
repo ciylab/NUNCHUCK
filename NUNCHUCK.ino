@@ -23,7 +23,6 @@ void setup() {
     Serial.begin(9600);
     pin_init();   // init all pins
     delay(500);
-    nunchuck.init();
     oled.begin(); // font and welcome page
     /*
      * encoder
@@ -43,6 +42,7 @@ void setup() {
     delay(2000);    // to have time to read the welcome page
     digitalWrite(LED, LOW);
     init_dac();
+    nunchuck.init();
     oled.newPage(); //
 }
 

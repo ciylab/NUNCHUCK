@@ -34,8 +34,17 @@ void MyNunchuck::add(parameter p) {
     size++;
 }
 
+bool MyNunchuck::isConnected() {
+    Wire.begin();Wire.beginTransmission(0x52);
+    return Wire.endTransmission() == 0;
+}
+
 void MyNunchuck::init() {
     byte readByte;
+    Wire.setSDA(PB7);
+    Wire.setSCL(PB6);
+    while(!isConnected()) {
+    }
     this->begin();
     this->type = NUNCHUCK;
     for(int i = 0; i < size; i++) {

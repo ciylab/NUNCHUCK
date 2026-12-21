@@ -30,9 +30,8 @@ class MyNunchuck : public Accessory {
         uint8_t size;
         MyNunchuck();
         void add(parameter p);
+        bool isConnected();
         void init();
-        uint16_t mapCentered(
-                uint8_t val, uint8_t min, uint8_t center, uint8_t max);
         void handle_C();
         void handle_Z();
         void handle_JoyX();
