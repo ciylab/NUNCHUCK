@@ -1,5 +1,10 @@
 #include <WiiChuck.h>
+#define ZERO 512
+#define SENSITIVITY 200.0
+
 Accessory nunchuck;
+float gX, gY, gZ;
+float roll, pitch;
 
 void setup() {
     delay(1000);
@@ -10,25 +15,24 @@ void setup() {
 }
 
 void loop() {
+    gX = (nunchuck.getAccelX() - ZERO) / SENSITIVITY;
+    gY = (nunchuck.getAccelY() - ZERO) / SENSITIVITY;
+    gZ = (nunchuck.getAccelZ() - ZERO) / SENSITIVITY;
     Serial.println("-------------------------------------------");
     nunchuck.readData();    // Lire les entrees et les ecrire dans values[]
     Serial.print("JoyX = ");
-    Serial.println(nunchuck.values[0]);//Joystick axe X
+    Serial.println(nunchuck.getJoyX());//Joystick axe X
     Serial.print("JoyY = ");
-    Serial.println(nunchuck.values[1]);//Joystick axe Y
-    Serial.print("RollAngle = ");
-    Serial.println(nunchuck.values[2]);//Angle de roulis
-    Serial.print("PitchAngle = ");
-    Serial.println(nunchuck.values[3]);//Angle d'inclinaison
-    Serial.print("AccX = ");
-    Serial.println(nunchuck.values[4]);//Acceleration axe X
-    Serial.print("AccY = ");
-    Serial.println(nunchuck.values[5]);//Acceleration axe Y
-    Serial.print("AccZ = ");
-    Serial.println(nunchuck.values[6]);//Acceleration axe Z
+    Serial.println(nunchuck.getJoyY());//Joystick axe Y
+    roll = atan2(gX, gZ) * 180.0 / PI; // entre -180 et 180
+    Serial.print("roll = ");
+    Serial.println(map(roll, -180, 180, 0, 4095));
+    pitch = atan2(gY, sqrt(gX * gX + gZ * gZ)) * 180.0 / PI;
+    Serial.print("pitch = ");
+    Serial.println(map(pitch, -90, 90, 0, 4095)); // entre -90 et 90
     Serial.print("BoutonZ = ");
     Serial.println(nunchuck.values[10]);//Bouton Z
     Serial.print("BoutonC = ");
     Serial.println(nunchuck.values[11]);//Bouton C
-    delay(200);
+    delay(500);
 }

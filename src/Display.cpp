@@ -17,6 +17,10 @@ byte Display::charIndex = 0;
 byte Display::endPosition = HEIGHT - 1;
 bool Display::mode = PAGE;
 
+const char *Display::CV_src[5] = {
+    "NONE", "JoyX", "JoyY", "roll", "ptch"
+};
+
 const char *Display::NOTES[12] = {
     " C", "C#", " D", "D#", " E", " F", 
     "F#", " G", "G#", " A", "A#", " B"
@@ -120,6 +124,11 @@ void Display::newPage() {
             sprintf(buffer, "%10s %4d %10s %4d",
                     top.name, top.value, 
                     bottom.name, bottom.value);
+            break;
+        case 4:
+            sprintf(buffer, "%10s %4s %10s %4s",
+                    top.name, CV_src[top.value], 
+                    bottom.name, CV_src[bottom.value]);
             break;
     }
     charIndex = 0;

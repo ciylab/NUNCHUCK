@@ -30,6 +30,10 @@
 
 class Display {
     public:
+        static const char *CV_src[5];
+        /**
+         * the cv source (joystick, roll,...).
+         */
         static const char *NOTES[12];
         /**
          * the selected parameter.

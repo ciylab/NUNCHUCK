@@ -14,19 +14,25 @@ MyNunchuck::MyNunchuck() {
     this->Z_pressed = false;
     this->smooth_X = 2048;
     this->smooth_Y = 2048;
+    this->smooth_roll = 2048;
+    this->smooth_pitch = 2048;
     this->JoyX_value = 64;
     this->JoyY_value = 64;
+    this->roll_value = 64;
+    this->pitch_value = 64;
     this->alpha = 0.15;
     this->size = 0;
     this->param_num = 0;
-    this->add(parameter{"C channel",  1, 1, 16});
-    this->add(parameter{"C pitch  ", 24, 0, 90});
-    this->add(parameter{"Z channel",  1, 1, 16});
-    this->add(parameter{"Z pitch  ", 48, 0, 90});
-    this->add(parameter{"X channel",  1, 1, 16});
+    this->add(parameter{"C channel",  1, 1,  16});
+    this->add(parameter{"C pitch  ", 24, 0,  90});
+    this->add(parameter{"Z channel",  1, 1,  16});
+    this->add(parameter{"Z pitch  ", 48, 0,  90});
+    this->add(parameter{"X channel",  1, 1,  16});
     this->add(parameter{"X #CC    ",  7, 1, 127}); // volume
-    this->add(parameter{"Y channel",  1, 1, 16});
+    this->add(parameter{"Y channel",  1, 1,  16});
     this->add(parameter{"Y #CC    ",  8, 1, 127}); // balance
+    this->add(parameter{"CV1 OUT  ",  1, 0,   4});
+    this->add(parameter{"CV2 OUT  ",  2, 0,   4});
 }
 
 void MyNunchuck::add(parameter p) {
@@ -84,11 +90,11 @@ void MyNunchuck::handle_Z() {
     }
 }
 
-void MyNunchuck::handle_JoyX() {
-    uint16_t value = map(this->values[0], 25, 230, 0, 4095);
+void MyNunchuck::handle_JoyX(byte ch) {
+    uint16_t value = map(this->getJoyX(), 28, 224, 0, 4095);
     smooth_X = alpha * value + (1.0f - alpha) * smooth_X;
-    writeMCP4922(0, (uint16_t) smooth_X);
-    value = map(this->values[0], 25, 230, 0, 127);
+    writeMCP4922(ch, (uint16_t) smooth_X);
+    value = map(this->getJoyX(), 28, 224, 0, 127);
     if(value != JoyX_value) {
         MIDI.sendControlChange(parameters[5].value, value, 
                 parameters[4].value);
@@ -96,11 +102,11 @@ void MyNunchuck::handle_JoyX() {
     }
 }
 
-void MyNunchuck::handle_JoyY() {
-    uint16_t value = map(this->values[1], 25, 230, 0, 4095);
+void MyNunchuck::handle_JoyY(byte ch) {
+    uint16_t value = map(this->getJoyY(), 31, 224, 0, 4095);
     smooth_Y = alpha * value + (1.0f - alpha) * smooth_Y;
-    writeMCP4922(1, (uint16_t) smooth_Y);
-    value = map(this->values[1], 25, 230, 0, 127);
+    writeMCP4922(ch, (uint16_t) smooth_Y);
+    value = map(this->getJoyY(), 31, 224, 0, 127);
     if(value != JoyY_value) {
         MIDI.sendControlChange(parameters[7].value, value, 
                 parameters[6].value);
@@ -108,11 +114,58 @@ void MyNunchuck::handle_JoyY() {
     }
 }
 
+void MyNunchuck::handle_Roll(byte ch) {
+    gX = (this->getAccelX() - CENTER) / SENSITIVITY;
+    gZ = (this->getAccelZ() - CENTER) / SENSITIVITY;
+    roll = atan2(gX, gZ) * 180.0 / PI;
+    uint16_t value = map(this->roll, -180, 180, 0, 4095);
+    smooth_roll = alpha * value + (1.0f - alpha) * smooth_roll;
+    writeMCP4922(ch, (uint16_t) smooth_roll);
+    value = map(this->roll, -180, 180, 0, 127);
+    if(value != roll_value) {
+        MIDI.sendControlChange(parameters[7].value, value, 
+                parameters[6].value);
+        roll_value = value;
+    }
+}
+
+void MyNunchuck::handle_Pitch(byte ch) {
+    gX = (this->getAccelX() - CENTER) / SENSITIVITY;
+    gY = (this->getAccelY() - CENTER) / SENSITIVITY;
+    gZ = (this->getAccelZ() - CENTER) / SENSITIVITY;
+    pitch = atan2(gY, sqrt(gX * gX + gZ * gZ)) * 180.0 / PI;    
+    uint16_t value = map(this->pitch, -90, 90, 0, 4095);
+    smooth_pitch = alpha * value + (1.0f - alpha) * smooth_pitch;
+    writeMCP4922(ch, (uint16_t) smooth_pitch);
+    value = map(this->pitch, -90, 90, 0, 127);
+    if(value != pitch_value) {
+        MIDI.sendControlChange(parameters[7].value, value, 
+                parameters[6].value);
+        pitch_value = value;
+    }
+}
+
+void MyNunchuck::handle_CV(byte ch) {
+    int index = parameters[8].value;
+    if(ch == 1) {
+        index = parameters[9].value;
+    }
+    void (MyNunchuck::*calls[5])(byte ch) = {
+        nullptr, 
+        &MyNunchuck::handle_JoyX, 
+        &MyNunchuck::handle_JoyY,
+        &MyNunchuck::handle_Roll, 
+        &MyNunchuck::handle_Pitch};
+    if (calls[index] != nullptr) {
+        (this->*calls[index])(ch);
+    }
+}
+
 void MyNunchuck::handle() {
     this->readData();
     this->handle_C();
     this->handle_Z();
-    this->handle_JoyX();
-    this->handle_JoyY();
+    this->handle_CV(0);
+    this->handle_CV(1);
 }
     
