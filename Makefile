@@ -8,7 +8,7 @@ else ifeq ($(board), bluepill)
 	BOARD := STM32F103C8T6
 	OPTIONS = --board-options "pnum=BLUEPILL_F103CB"
 	OPTIONS += --board-options "usb=CDCgen"
-	OPTIONS += --build-property "compiler.cpp.extra_flags=-DENABLE_HWSERIAL2"
+	#OPTIONS += --build-property "compiler.cpp.extra_flags=-DENABLE_HWSERIAL2"
 endif
 
 ifneq (,$(wildcard Doxyfile))

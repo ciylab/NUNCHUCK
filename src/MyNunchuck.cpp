@@ -23,16 +23,16 @@ MyNunchuck::MyNunchuck() {
     this->alpha = 0.15;
     this->size = 0;
     this->param_num = 0;
-    this->add(parameter{"C channel",  1, 1,  16});
+    this->add(parameter{"C channel",  1, 0,  16});
     this->add(parameter{"C pitch  ", 24, 0,  90});
-    this->add(parameter{"Z channel",  1, 1,  16});
+    this->add(parameter{"Z channel",  1, 0,  16});
     this->add(parameter{"Z pitch  ", 48, 0,  90});
-    this->add(parameter{"X channel",  1, 1,  16});
-    this->add(parameter{"X #CC    ",  7, 1, 127}); // volume
-    this->add(parameter{"Y channel",  1, 1,  16});
-    this->add(parameter{"Y #CC    ",  8, 1, 127}); // balance
-    this->add(parameter{"CV1 OUT  ",  1, 0,   4});
-    this->add(parameter{"CV2 OUT  ",  2, 0,   4});
+    this->add(parameter{"CV1 chan.",  1, 0,  16});
+    this->add(parameter{"CV1 #CC  ",  7, 1, 127}); // volume
+    this->add(parameter{"CV2 chan.",  1, 0,  16});
+    this->add(parameter{"CV2 #CC  ",  8, 1, 127}); // balance
+    this->add(parameter{"CV1 src  ",  1, 0,   4});
+    this->add(parameter{"CV2 src  ",  2, 0,   4});
 }
 
 void MyNunchuck::add(parameter p) {
@@ -41,7 +41,8 @@ void MyNunchuck::add(parameter p) {
 }
 
 bool MyNunchuck::isConnected() {
-    Wire.begin();Wire.beginTransmission(0x52);
+    Wire.begin();
+    Wire.beginTransmission(0x52);
     return Wire.endTransmission() == 0;
 }
 
@@ -67,12 +68,16 @@ void MyNunchuck::handle_C() {
         C_pressed = true;
         digitalWrite(LED, HIGH);
         digitalWrite(GATE_2, HIGH);
-        MIDI.sendNoteOn(parameters[1].value, 127, parameters[0].value);
+        if(parameters[0].value != 0) {
+            MIDI.sendNoteOn(parameters[1].value, 127, parameters[0].value);
+        }
     } else if(this->values[11] == 0 && C_pressed == true) {
         C_pressed = false;
         digitalWrite(LED, LOW);
         digitalWrite(GATE_2, LOW);
-        MIDI.sendNoteOff(parameters[1].value, 0, parameters[0].value);
+        if(parameters[0].value != 0) {
+            MIDI.sendNoteOff(parameters[1].value, 0, parameters[0].value);
+        }
     }
 }
 
@@ -81,12 +86,16 @@ void MyNunchuck::handle_Z() {
         Z_pressed = true;
         digitalWrite(LED, HIGH);
         digitalWrite(GATE_1, HIGH);
-        MIDI.sendNoteOn(parameters[3].value, 127, parameters[2].value);
+        if(parameters[2].value != 0) {
+            MIDI.sendNoteOn(parameters[3].value, 127, parameters[2].value);
+        }
     } else if(this->values[10] == 0 && Z_pressed == true) {
         Z_pressed = false;
         digitalWrite(LED, LOW);
         digitalWrite(GATE_1, LOW);
-        MIDI.sendNoteOff(parameters[3].value, 0, parameters[2].value);
+        if(parameters[2].value != 0) {
+            MIDI.sendNoteOff(parameters[3].value, 0, parameters[2].value);
+        }
     }
 }
 
@@ -95,9 +104,9 @@ void MyNunchuck::handle_JoyX(byte ch) {
     smooth_X = alpha * value + (1.0f - alpha) * smooth_X;
     writeMCP4922(ch, (uint16_t) smooth_X);
     value = map(this->getJoyX(), 28, 224, 0, 127);
-    if(value != JoyX_value) {
-        MIDI.sendControlChange(parameters[5].value, value, 
-                parameters[4].value);
+    if(value != JoyX_value && parameters[4 + 2 * ch].value != 0) {
+        MIDI.sendControlChange(parameters[5 + 2 * ch].value, value, 
+                parameters[4 + 2 * ch].value);
         JoyX_value = value;
     }
 }
@@ -107,8 +116,8 @@ void MyNunchuck::handle_JoyY(byte ch) {
     smooth_Y = alpha * value + (1.0f - alpha) * smooth_Y;
     writeMCP4922(ch, (uint16_t) smooth_Y);
     value = map(this->getJoyY(), 31, 224, 0, 127);
-    if(value != JoyY_value) {
-        MIDI.sendControlChange(parameters[7].value, value, 
+    if(value != JoyY_value && parameters[4 + 2 * ch].value != 0) {
+        MIDI.sendControlChange(parameters[5 + 2 * ch].value, value, 
                 parameters[6].value);
         JoyY_value = value;
     }
@@ -122,9 +131,9 @@ void MyNunchuck::handle_Roll(byte ch) {
     smooth_roll = alpha * value + (1.0f - alpha) * smooth_roll;
     writeMCP4922(ch, (uint16_t) smooth_roll);
     value = map(this->roll, -180, 180, 0, 127);
-    if(value != roll_value) {
-        MIDI.sendControlChange(parameters[7].value, value, 
-                parameters[6].value);
+    if(value != roll_value && parameters[4 + 2 * ch].value) {
+        MIDI.sendControlChange(parameters[5 + 2 * ch].value, value, 
+                parameters[4 + 2 * ch].value);
         roll_value = value;
     }
 }
@@ -138,9 +147,9 @@ void MyNunchuck::handle_Pitch(byte ch) {
     smooth_pitch = alpha * value + (1.0f - alpha) * smooth_pitch;
     writeMCP4922(ch, (uint16_t) smooth_pitch);
     value = map(this->pitch, -90, 90, 0, 127);
-    if(value != pitch_value) {
-        MIDI.sendControlChange(parameters[7].value, value, 
-                parameters[6].value);
+    if(value != pitch_value && parameters[4 + 2 * ch].value) {
+        MIDI.sendControlChange(parameters[5 + 2 * ch].value, value, 
+                parameters[4 + 2 * ch].value);
         pitch_value = value;
     }
 }

@@ -114,16 +114,29 @@ void Display::newPage() {
     switch(page_num) {
         case 0:
         case 1:
-            sprintf(buffer, "%10s %4d %10s  %.2s%d", 
-                    top.name, top.value, 
-                    bottom.name, NOTES[bottom.value % 12], 
-                    bottom.value / 12);
+            if(top.value == 0) {
+                sprintf(buffer, "%10s NONE %10s  %.2s%d", 
+                        top.name, 
+                        bottom.name, NOTES[bottom.value % 12], 
+                        bottom.value / 12);
+            } else {
+                sprintf(buffer, "%10s %4d %10s  %.2s%d", 
+                        top.name, top.value, 
+                        bottom.name, NOTES[bottom.value % 12], 
+                        bottom.value / 12);
+            }
             break;
         case 2:
         case 3:
-            sprintf(buffer, "%10s %4d %10s %4d",
-                    top.name, top.value, 
-                    bottom.name, bottom.value);
+            if(top.value == 0) {
+                sprintf(buffer, "%10s NONE %10s %4d",
+                        top.name, 
+                        bottom.name, bottom.value);
+            } else {
+                sprintf(buffer, "%10s %4d %10s %4d",
+                        top.name, top.value, 
+                        bottom.name, bottom.value);
+            }
             break;
         case 4:
             sprintf(buffer, "%10s %4s %10s %4s",
