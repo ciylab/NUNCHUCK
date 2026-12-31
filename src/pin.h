@@ -10,8 +10,8 @@
 #define CS        PA4    //!< dual DAC.
 #define GATE_1    PB12
 #define GATE_2    PB13
-#define CLK       PC14
-#define DT        PA0
+#define DT        PC14
+#define CLK       PA0
 #define SW        PA1
 #define LED       PA3
 #define OLED_SCL  PB10

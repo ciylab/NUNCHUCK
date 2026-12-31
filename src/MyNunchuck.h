@@ -37,7 +37,15 @@ class MyNunchuck : public Accessory {
         uint8_t param_num;
         uint8_t size;
         MyNunchuck();
+        /**
+         * @brief A parameter is on the sceen.
+         *
+         * Each screen page have 2 parameters.
+         */
         void add(parameter p);
+        /**
+         * @brief Need a connected wii nunchuck to run.
+         */
         bool isConnected();
         void init();
         void handle_C();
@@ -46,6 +54,14 @@ class MyNunchuck : public Accessory {
         void handle_JoyY(byte ch);
         void handle_Roll(byte ch);
         void handle_Pitch(byte ch);
+        /**
+         * @brief What happens for CV out.
+         *
+         * @param ch is 0 for CV 1 and 1 for CV 2.
+         */
         void handle_CV(byte ch);
+        /**
+         * @brief Each loop listen to nunchuck.
+         */
         void handle();
 };
