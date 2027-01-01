@@ -10,7 +10,7 @@
 #define SENSITIVITY 200.0
 
 struct parameter {
-    char name[11];    //!<  name to display
+    char name[11];   //!<  name to display
     byte value;      //!<  uses when playing
     byte min;        //!<  min value often 0
     byte max;        //!<  max value
@@ -31,9 +31,8 @@ class MyNunchuck : public Accessory {
         uint8_t pitch_value;
         float alpha;
         float gX, gY, gZ;
-        float roll, pitch;
     public:
-        parameter parameters[10];
+        parameter parameters[14];
         uint8_t param_num;
         uint8_t size;
         MyNunchuck();
@@ -50,16 +49,10 @@ class MyNunchuck : public Accessory {
         void init();
         void handle_C();
         void handle_Z();
-        void handle_JoyX(byte ch);
-        void handle_JoyY(byte ch);
-        void handle_Roll(byte ch);
-        void handle_Pitch(byte ch);
-        /**
-         * @brief What happens for CV out.
-         *
-         * @param ch is 0 for CV 1 and 1 for CV 2.
-         */
-        void handle_CV(byte ch);
+        void handle_JoyX();
+        void handle_JoyY();
+        void handle_Roll();
+        void handle_Pitch();
         /**
          * @brief Each loop listen to nunchuck.
          */

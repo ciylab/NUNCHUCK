@@ -111,38 +111,32 @@ void Display::newPage() {
     byte page_num = nunchuck.param_num / 2;
     parameter top = nunchuck.parameters[2 * page_num];
     parameter bottom = nunchuck.parameters[2 * page_num + 1];
-    switch(page_num) {
-        case 0:
-        case 1:
-            if(top.value == 0) {
-                sprintf(buffer, "%10s NONE %10s  %.2s%d", 
-                        top.name, 
-                        bottom.name, NOTES[bottom.value % 12], 
-                        bottom.value / 12);
-            } else {
-                sprintf(buffer, "%10s %4d %10s  %.2s%d", 
-                        top.name, top.value, 
-                        bottom.name, NOTES[bottom.value % 12], 
-                        bottom.value / 12);
-            }
-            break;
-        case 2:
-        case 3:
-            if(top.value == 0) {
-                sprintf(buffer, "%10s NONE %10s %4d",
-                        top.name, 
-                        bottom.name, bottom.value);
-            } else {
-                sprintf(buffer, "%10s %4d %10s %4d",
-                        top.name, top.value, 
-                        bottom.name, bottom.value);
-            }
-            break;
-        case 4:
-            sprintf(buffer, "%10s %4s %10s %4s",
-                    top.name, CV_src[top.value], 
-                    bottom.name, CV_src[bottom.value]);
-            break;
+    if(page_num < 2) {
+        if(top.value == 0) {
+            sprintf(buffer, "%10s NONE %10s  %.2s%d", 
+                    top.name, 
+                    bottom.name, NOTES[bottom.value % 12], 
+                    bottom.value / 12);
+        } else {
+            sprintf(buffer, "%10s %4d %10s  %.2s%d", 
+                    top.name, top.value, 
+                    bottom.name, NOTES[bottom.value % 12], 
+                    bottom.value / 12);
+        }
+    } else if(page_num < 6) {
+        if(top.value == 0) {
+            sprintf(buffer, "%10s NONE %10s %4d",
+                    top.name, 
+                    bottom.name, bottom.value);
+        } else {
+            sprintf(buffer, "%10s %4d %10s %4d",
+                    top.name, top.value, 
+                    bottom.name, bottom.value);
+        }
+    } else {
+        sprintf(buffer, "%10s %4s %10s %4s",
+                top.name, CV_src[top.value], 
+                bottom.name, CV_src[bottom.value]);
     }
     charIndex = 0;
     endPosition = HEIGHT - 1;
