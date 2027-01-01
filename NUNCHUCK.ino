@@ -3,7 +3,6 @@
 #include "src/MyNunchuck.h"
 #include "src/encoder.h"
 #include "src/Display.h"
-#include "src/pin.h"
 #include "src/dac.h"
 
 /**

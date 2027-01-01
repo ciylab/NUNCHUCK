@@ -39,7 +39,7 @@ SRCINO      := $(PROJECT).ino
 BIN         := $(BIN_DIR)/$(SRCINO).bin
 DOCS        := docs
 MODULES     := $(wildcard $(DOCS)/modules/*.md)
-SRC	        := src
+SRC	    := src
 HEADERS     := $(wildcard $(SRC)/*.h)
 HEADERS     := $(HEADERS) $(wildcard $(SRC)/modules/*.h)
 METADATA    = $(DOCS)/metadata.yaml
@@ -50,12 +50,14 @@ all: debug compile upload clean docs
 	
 compile: $(SRCINO)
 	$(info **************** build $(VERSION))
-	@arduino-cli compile --clean --warnings more \
+	@arduino-cli compile --warnings more \
+	--json \
 	-b $(FQBN) $(CFLAGS) \
 	$(OPTIONS) \
 	--output-dir $(BIN_DIR) \
-	$(SRCINO)
+	$(SRCINO) > log.json
 	@cp $(BIN) bin/firmware_$(BOARD).bin
+	@jq -r '.compiler_out, .compiler_err' log.json
 	 
 clean: 
 	$(info **************** delete unused binaries files) 
@@ -95,7 +97,7 @@ man: metadata
 	$(info **************** create MANUAL_FR.md)
 	@cat $(METADATA) > $(MAN)
 	@cat $(DOCS)/Main.md >> $(MAN)
-	@cat $(MODULES) >> $(MAN)
+	$(if $(MODULES), @cat $(MODULES) >> $(MAN))
 	@cat $(DOCS)/Tech.md >> $(MAN)
 	@soffice --convert-to png --outdir docs docs/menus.odg 1> /dev/null 2>&1
 	@mogrify -resize 75% docs/menus.png
@@ -107,7 +109,7 @@ man: metadata
 	
 manifest:
 	$(info **************** create requirements.txt)
-	@$(MANIFEST) -v -r -b $(FQBN) $(SRCINO) $(HEADERS) > requirements.txt
+	@jq -r '.builder_result.used_libraries[] | [.name, .version] | join(" ")' log.json > requirements.txt
 	
 .PHONY: docs
 docs: doxygen tags man manifest
@@ -135,6 +137,7 @@ debug:
 	@echo bin = $(BIN)
 	@echo port = $(PORT)
 	@echo doxyfile = $(DOXYFILE)
+	@echo modules = $(MODULES)
 	@echo docs = $(DOCS)
 	@echo src = $(SRC)
 	@echo headers = $(HEADERS)

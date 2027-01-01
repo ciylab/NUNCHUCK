@@ -1,0 +1,9 @@
+MIDI Library 5.0.2
+Versatile_RotaryEncoder 1.3.1
+WiiChuck 0.4.1
+Wire 1.0.0
+SrcWrapper 1.0.1
+USBDevice 1.0.0
+U8g2 2.36.19
+EEPROM 2.0.1
+SPI 1.1.0
