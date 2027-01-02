@@ -58,6 +58,7 @@ void MyNunchuck::init() {
     }
     this->begin();
     this->type = NUNCHUCK;
+    EEPROM.begin();
     for(int i = 0; i < size; i++) {
         readByte = EEPROM.read(i);
         if(parameters[i].min <= readByte &&

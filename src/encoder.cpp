@@ -42,9 +42,8 @@ void handleRotate(int8_t rotation) {
 }
 
 void handlePress() {
-    byte id = 0;
-    if(oled.mode == VALUE) {
-        id = nunchuck.param_num;
+    if (oled.mode == VALUE) {
+        byte id = nunchuck.param_num;
         EEPROM.update(id, nunchuck.parameters[id].value);
         delay(50);
     }
